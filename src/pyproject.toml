@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name="nbdev"
+version = "0.0.1"
+description = "FILL_IN"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{name = "FILL_IN", email = "FILL_IN"}]
+keywords = ["nbdev", "jupyter", "notebook"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.urls]
+Homepage = "FILL_IN"
+Repository = "FILL_IN"
+
+[tool.nbdev]

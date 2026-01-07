@@ -4,8 +4,114 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name="nbdev"
-requires-python=">=3.9"
-dynamic = [ "keywords", "description", "version", "dependencies", "optional-dependencies", "readme", "license", "authors", "classifiers", "entry-points", "scripts", "urls"]
+version = "2.4.11"
+description = "Create delightful software with Jupyter Notebooks"
+requires-python=">=3.11"
+license = "Apache-2.0"
+authors = [{name = "Jeremy Howard and Hamel Husain", email = "j@fast.ai"}]
+keywords = ["nbdev", "jupyter", "notebook", "python", "fastai"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "fastcore>=1.11.0",
+    "execnb>=0.1.12",
+    "astunparse",
+    "ghapi>=1.0.3",
+    "watchdog",
+    "asttokens",
+    "setuptools",
+    "build",
+    "fastgit",
+    "PyYAML",
+    "tomlkit",
+]
 
-[tool.uv]
-cache-keys = [{ file = "pyproject.toml" }, { file = "settings.ini" }, { file = "setup.py" }]
+[dependency-groups]
+dev = [
+    "ipywidgets",
+    "nbdev-numpy",
+    "nbdev-stdlib",
+    "pandas",
+    "matplotlib",
+    "black",
+    "svg.py",
+    "nbclassic",
+    "pysymbol_llm",
+    "llms-txt",
+    "sphinx",
+    "plum-dispatch",
+]
+
+[project.entry-points.nbdev]
+nbdev = "nbdev._modidx.d"
+
+[project.scripts]
+nbdev_create_config = "nbdev.config:nbdev_create_config"
+nbdev_update = "nbdev.sync:nbdev_update"
+nbdev_update_license = "nbdev.cli:nbdev_update_license"
+nbdev_export = "nbdev.doclinks:nbdev_export"
+nbdev_fix = "nbdev.merge:nbdev_fix"
+nbdev_merge = "nbdev.merge:nbdev_merge"
+nbdev_trust = "nbdev.clean:nbdev_trust"
+nbdev_clean = "nbdev.clean:nbdev_clean"
+nbdev_install_hooks = "nbdev.clean:nbdev_install_hooks"
+nbdev_filter = "nbdev.cli:nbdev_filter"
+nbdev_sidebar = "nbdev.quarto:nbdev_sidebar"
+nbdev_test = "nbdev.test:nbdev_test"
+nbdev_new = "nbdev.cli:nbdev_new"
+nbdev_migrate = "nbdev.migrate:nbdev_migrate"
+nbdev_install_quarto = "nbdev.quarto:install_quarto"
+nbdev_install = "nbdev.quarto:install"
+nbdev_docs = "nbdev.quarto:nbdev_docs"
+nbdev_preview = "nbdev.quarto:nbdev_preview"
+nbdev_prepare = "nbdev.quarto:prepare"
+nbdev_readme = "nbdev.quarto:nbdev_readme"
+nbdev_contributing = "nbdev.quarto:nbdev_contributing"
+nbdev_release_gh = "nbdev.release:release_gh"
+nbdev_release_git = "nbdev.release:release_git"
+nbdev_changelog = "nbdev.release:changelog"
+nbdev_pypi = "nbdev.release:release_pypi"
+nbdev_conda = "nbdev.release:release_conda"
+nbdev_release_both = "nbdev.release:release_both"
+nbdev_bump_version = "nbdev.release:nbdev_bump_version"
+nbdev_requirements = "nbdev.release:write_requirements"
+nbdev_proc_nbs = "nbdev.quarto:nbdev_proc_nbs"
+nbdev_help = "nbdev.cli:chelp"
+nb_export = "nbdev.cli:nb_export_cli"
+watch_export = "nbdev.cli:watch_export"
+
+[project.urls]
+Homepage = "https://nbdev.fast.ai"
+Repository = "https://github.com/AnswerDotAI/nbdev"
+
+[tool.nbdev]
+# Paths (lib_path defaults to [project].name)
+lib_path = "src/%(lib_name)s"
+nbs_path = "nbs"
+doc_path = "_docs"
+
+# Behavior
+recursive = true
+tst_flags = "notest"
+put_version_in_init = true
+black_formatting = false
+
+# Docs
+custom_sidebar = true
+doc_host = "https://nbdev.fast.ai"
+doc_baseurl = "/"
+title = "nbdev"
+
+# Other settings
+readme_nb = "getting_started.ipynb"
+jupyter_hooks = true
+clean_ids = false
+clear_all = false
+cell_number = false
+
+[tool.setuptools.dynamic]
+readme = {file = "README.md", content-type = "text/markdown"}
