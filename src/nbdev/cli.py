@@ -64,7 +64,7 @@ def extract_tgz(url, dest='.'):
 def _render_nb(fn, cfg):
     "Render templated values like `{{lib_name}}` in notebook at `fn` from `cfg`"
     txt = fn.read_text()
-    txt = txt.replace('from your_lib.core', f'from {cfg.lib_path}.core') # for compatibility with old templates
+    txt = txt.replace('from your_lib.core', f'from {cfg.lib_name.replace("-", "_")}.core') # for compatibility with old templates
     for k,v in cfg.d.items(): txt = txt.replace('{{'+k+'}}', v)
     fn.write_text(txt)
 

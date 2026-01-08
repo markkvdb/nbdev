@@ -4,7 +4,7 @@
 
 # %% auto 0
 __all__ = ['nbdev_create_config', 'get_config', 'config_key', 'is_nbdev', 'create_output', 'show_src', 'update_version',
-           'update_proj', 'add_init', 'write_cells']
+           'add_init', 'write_cells']
 
 # %% ../../nbs/api/01_config.ipynb
 from datetime import datetime
@@ -68,7 +68,7 @@ def _apply_defaults(
     # Behavior
     tst_flags='notest', # Test flags
     recursive:bool_arg=True, # Include subfolders in notebook globs?
-    black_formatting:bool_arg=False, # Format libraries with black?
+    format_nbs:bool_arg=False, # Format libraries?
     put_version_in_init:bool_arg=True, # Add the version to the main __init__.py in nbdev_export
     # Docs
     custom_sidebar:bool_arg=False, # Use a custom sidebar.yml?
@@ -145,15 +145,15 @@ def _prompt_user(cfg, inferred):
 # %% ../../nbs/api/01_config.ipynb
 _nbdev_cfg_sections = {
     'Paths': 'lib_path nbs_path doc_path',
-    'Behavior': 'recursive tst_flags put_version_in_init black_formatting',
+    'Behavior': 'recursive tst_flags put_version_in_init format_nbs',
     'Docs': 'custom_sidebar doc_host doc_baseurl title',
 }
 
-def _parse_bool(v):
-    "Convert string booleans to actual bools for tomlkit"
+def _parse_field(v):
+    "Convert fields to tomlkit"
     if isinstance(v, bool): return v
-    if isinstance(v, str) and v.lower() in ('true', 'false'):
-        return v.lower() == 'true'
+    if isinstance(v, str) and v.lower() in ('true', 'false'): return v.lower() == 'true'
+    if isinstance(v, list): return [_parse_field(i) for i in v]
     return str(v)
 
 def _update_nbdev_section(doc, cfg, sections):
@@ -168,7 +168,7 @@ def _update_nbdev_section(doc, cfg, sections):
         for k in keys.split():
             v = cfg.get(k)
             if v is not None:
-                doc['tool']['nbdev'][k] = _parse_bool(v)
+                doc['tool']['nbdev'][k] = _parse_field(v)
     
     return doc
 
@@ -177,7 +177,12 @@ def _update_pyproject(doc, cfg, sections=None):
     proj = doc['project']
     lib_name = proj['name'].replace('-', '_')
     if "authors" not in proj: 
-        proj['authors'] = [{'name': cfg.get('author', 'Your Name'), 'email': cfg.get('author_email', 'you@example.com')}]
+        authors_array = tomlkit.array()
+        author_table = tomlkit.inline_table()
+        author_table['name'] = cfg.get('author', 'Your Name')
+        author_table['email'] = cfg.get('author_email', 'you@example.com')
+        authors_array.append(author_table)
+        proj['authors'] = authors_array
     doc.add(tomlkit.nl())
 
     # [project.urls]
@@ -358,13 +363,6 @@ def update_version(path=None):
 
 def _has_py(fs): return any(1 for f in fs if f.endswith('.py'))
 
-def update_proj(path):
-    "Create or update `pyproject.toml` in the project root."
-    fname = path/_pyproj
-    if not fname.exists():
-        doc = _create_pyproject(get_config())
-        fname.write_text(tomlkit.dumps(doc))
-
 def add_init(path=None):
     "Add `__init__.py` in all subdirs of `path` containing python files if it's not there already."
     # we add the lowest-level `__init__.py` files first, which ensures _has_py succeeds for parent modules
@@ -376,7 +374,6 @@ def add_init(path=None):
         subds = (os.listdir(r/d) for d in ds)
         if _has_py(fs) or any(filter(_has_py, subds)) and not (r/_init).exists(): (r/_init).touch()
     if get_config().get('put_version_in_init', True): update_version(path)
-    if get_config().get('update_pyproject', True): update_proj(path.parent)
 
 # %% ../../nbs/api/01_config.ipynb
 def write_cells(cells, hdr, file, offset=0, cell_number=True, solo_nb=False):

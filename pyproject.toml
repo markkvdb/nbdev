@@ -37,17 +37,17 @@ dev = [
     "nbdev-stdlib",
     "pandas",
     "matplotlib",
-    "black",
     "svg.py",
     "nbclassic",
     "pysymbol_llm",
     "llms-txt",
     "sphinx",
     "plum-dispatch",
+    "ruff",
 ]
 
 [project.entry-points.nbdev]
-nbdev = "nbdev._modidx.d"
+nbdev = "nbdev._modidx:d"
 
 [project.scripts]
 nbdev_create_config = "nbdev.config:nbdev_create_config"
@@ -98,7 +98,7 @@ doc_path = "_docs"
 recursive = true
 tst_flags = "notest"
 put_version_in_init = true
-black_formatting = false
+format_nbs = false
 
 # Docs
 custom_sidebar = true
